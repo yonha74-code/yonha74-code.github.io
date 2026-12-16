@@ -28,8 +28,8 @@
 </head>
 <body>
 <main>
-  <h1>가족이 돌봄 체크에<br>초대했어요</h1>
-  <p>앱을 열면 초대코드가 자동으로 입력돼요. 앱이 없으면 설치 후 첫 화면에서 바로 들어갈 수 있어요.</p>
+  <h1 id="title">가족이 돌봄 체크에<br>초대했어요</h1>
+  <p id="lead">앱을 열면 초대코드가 자동으로 입력돼요. 앱이 없으면 설치 후 첫 화면에서 바로 들어갈 수 있어요.</p>
   <div class="code" id="code">------</div>
   <button class="primary" id="open">앱에서 열기</button>
   <a class="btn ghost" id="store">앱 설치하기</a>
@@ -41,8 +41,22 @@
   // 초대코드: I·O·0·1 을 뺀 8자리 (앱 lib/invite.ts, 서버 new_invite_code 와 같은 규칙)
   var raw = (new URLSearchParams(location.search).get('c') || '').replace(/\s/g, '').toUpperCase();
   var code = /^[A-HJ-NP-Z2-9]{8}$/.test(raw) ? raw : '';
+  // 브라우저 언어가 한국어가 아니면 영어로 (앱의 lib/i18n.ts 와 같은 규칙: ko 로 시작하면 한국어, 나머지는 영어)
+  var en = !/^ko/i.test(navigator.language || '');
+  var t = function (ko, eng) { return en ? eng : ko; };
+  if (en) {
+    document.documentElement.lang = 'en';
+    document.title = 'Care Check family invite';
+    document.getElementById('title').innerHTML = 'Your family invited you<br>to Care Check';
+    document.getElementById('lead').textContent = 'Open the app and the invite code is filled in for you. If you don\'t have the app, install it and join right from the first screen.';
+    document.getElementById('open').textContent = 'Open in the app';
+    document.getElementById('store').textContent = 'Install the app';
+    document.getElementById('external').textContent = 'Not opening in KakaoTalk? Open in another browser';
+    // 카카오톡 안의 브라우저가 아니면 이 안내는 필요 없음
+    if (!/KAKAOTALK/i.test(navigator.userAgent)) document.getElementById('external').style.display = 'none';
+  }
   var store = 'https://play.google.com/store/apps/details?id=' + PKG;
-  document.getElementById('code').textContent = code || '코드 없음';
+  document.getElementById('code').textContent = code || t('코드 없음', 'No code');
   document.getElementById('store').href = store;
   document.getElementById('external').href =
     'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
@@ -63,7 +77,7 @@
           '#Intent;scheme=dolbomcheck;package=' + PKG +
           ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
       } else {
-        document.getElementById('msg').textContent = '지금은 안드로이드 앱만 있어요. 코드를 복사해 두었어요.';
+        document.getElementById('msg').textContent = t('지금은 안드로이드 앱만 있어요. 코드를 복사해 두었어요.', 'The app is Android-only for now. We copied the code for you.');
       }
     });
   });
